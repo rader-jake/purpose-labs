@@ -1,4 +1,5 @@
 // src/app/about/page.tsx
+import BouncingVials from "@/components/BouncingVials";
 
 const STATS = [
   { label: "Purity Guarantee", value: "≥99%" },
@@ -12,54 +13,79 @@ const VALUES = [
     number: "01",
     title: "Purity First",
     text: "Every compound is independently verified to ≥99% purity. No exceptions, no shortcuts.",
+    icon: "⬡",
   },
   {
     number: "02",
     title: "Full Transparency",
     text: "Batch-specific COAs published for every product. Verify what you're working with before it arrives.",
+    icon: "◈",
   },
   {
     number: "03",
     title: "Research Grade",
     text: "Built for serious laboratory and pre-clinical research. Not mass-market supplements — precision compounds.",
+    icon: "◉",
   },
 ];
 
 export default function AboutPage() {
   return (
     <main style={{ fontFamily: "var(--pl-font-body)" }}>
-      {/* Hero */}
-      <section className="mx-auto max-w-4xl px-6 py-20 text-center sm:px-10">
+
+      {/* ── HERO — dark navy with bouncing vials ── */}
+      <section
+        className="relative overflow-hidden px-6 pb-0 pt-24 text-center sm:px-10"
+        style={{ backgroundColor: "var(--pl-navy)", minHeight: "520px" }}
+      >
+        {/* Subtle radial glow */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 50% at 50% 30%, rgba(100,130,200,0.12) 0%, transparent 70%)",
+          }}
+        />
+
         <p
-          className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em]"
-          style={{ color: "var(--pl-slate)" }}
+          className="relative mb-3 text-[10px] font-semibold uppercase tracking-[0.22em]"
+          style={{ color: "rgba(255,255,255,0.45)" }}
         >
           Who We Are
         </p>
         <h1
-          className="mb-6 text-5xl sm:text-6xl"
+          className="relative mb-6 text-5xl sm:text-7xl"
           style={{
-            color: "var(--pl-navy)",
+            color: "#ffffff",
             fontFamily: "var(--pl-font-display)",
             fontWeight: 500,
+            lineHeight: 1.05,
           }}
         >
           Purpose Labs
         </h1>
         <p
-          className="mx-auto max-w-xl text-base leading-relaxed"
-          style={{ color: "var(--pl-text-secondary)" }}
+          className="relative mx-auto mb-10 max-w-xl text-base leading-relaxed"
+          style={{ color: "rgba(255,255,255,0.6)" }}
         >
-          A research chemical supplier built on one principle —
-          uncompromising quality for serious researchers.
+          A research chemical supplier built on one principle —{" "}
+          <span style={{ color: "rgba(255,255,255,0.9)", fontWeight: 500 }}>
+            uncompromising quality
+          </span>{" "}
+          for serious researchers.
         </p>
+
+        {/* Bouncing vials sit at the bottom of the hero */}
+        <div className="relative mx-auto" style={{ height: "200px", maxWidth: "700px" }}>
+          <BouncingVials />
+        </div>
       </section>
 
-      {/* Mission */}
-      <section
-        className="px-6 py-20 sm:px-10"
-        style={{ backgroundColor: "var(--pl-ivory-soft)" }}
-      >
+      {/* ── Thin accent bar ── */}
+      <div style={{ height: "3px", background: "linear-gradient(90deg, var(--pl-navy), #4a6fa5, var(--pl-navy))" }} />
+
+      {/* ── MISSION ── */}
+      <section className="px-6 py-20 sm:px-10" style={{ backgroundColor: "var(--pl-ivory-soft)" }}>
         <div className="mx-auto max-w-3xl">
           <p
             className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em]"
@@ -68,15 +94,21 @@ export default function AboutPage() {
             Our Mission
           </p>
           <h2
-            className="mb-6 text-3xl sm:text-4xl"
+            className="mb-6 text-4xl sm:text-5xl"
             style={{
               color: "var(--pl-navy)",
               fontFamily: "var(--pl-font-display)",
               fontWeight: 500,
+              lineHeight: 1.1,
             }}
           >
-            Precision Chemistry. No Compromises.
+            Precision Chemistry.{" "}
+            <span style={{ fontStyle: "italic" }}>No Compromises.</span>
           </h2>
+          <div
+            className="mb-6 h-px w-16"
+            style={{ backgroundColor: "var(--pl-navy)", opacity: 0.25 }}
+          />
           <p
             className="mb-4 text-sm leading-relaxed"
             style={{ color: "var(--pl-text-secondary)" }}
@@ -99,12 +131,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* By the numbers */}
-      <section className="px-6 py-20 sm:px-10">
+      {/* ── BY THE NUMBERS — dark strip ── */}
+      <section className="px-6 py-20 sm:px-10" style={{ backgroundColor: "var(--pl-navy)" }}>
         <div className="mx-auto max-w-5xl">
           <p
-            className="mb-10 text-center text-[10px] font-semibold uppercase tracking-[0.18em]"
-            style={{ color: "var(--pl-slate)" }}
+            className="mb-12 text-center text-[10px] font-semibold uppercase tracking-[0.22em]"
+            style={{ color: "rgba(255,255,255,0.4)" }}
           >
             By The Numbers
           </p>
@@ -112,18 +144,18 @@ export default function AboutPage() {
             {STATS.map((stat) => (
               <div key={stat.label} className="text-center">
                 <p
-                  className="mb-2 text-4xl sm:text-5xl"
+                  className="mb-2 text-5xl sm:text-6xl"
                   style={{
-                    color: "var(--pl-navy)",
+                    color: "#ffffff",
                     fontFamily: "var(--pl-font-display)",
-                    fontWeight: 500,
+                    fontWeight: 400,
                   }}
                 >
                   {stat.value}
                 </p>
                 <p
-                  className="text-xs uppercase tracking-[0.08em]"
-                  style={{ color: "var(--pl-muted)" }}
+                  className="text-[10px] uppercase tracking-[0.12em]"
+                  style={{ color: "rgba(255,255,255,0.4)" }}
                 >
                   {stat.label}
                 </p>
@@ -133,23 +165,28 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* What we stand for */}
-      <section
-        className="px-6 py-20 sm:px-10"
-        style={{ backgroundColor: "var(--pl-ivory-soft)" }}
-      >
+      {/* ── WHAT WE STAND FOR ── */}
+      <section className="px-6 py-20 sm:px-10">
         <div className="mx-auto max-w-5xl">
           <p
-            className="mb-10 text-center text-[10px] font-semibold uppercase tracking-[0.18em]"
+            className="mb-12 text-center text-[10px] font-semibold uppercase tracking-[0.18em]"
             style={{ color: "var(--pl-slate)" }}
           >
             What We Stand For
           </p>
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {VALUES.map((v) => (
-              <div key={v.number}>
+              <div
+                key={v.number}
+                className="rounded-2xl px-8 py-10"
+                style={{
+                  border: "1px solid rgba(27,42,74,0.1)",
+                  background: "linear-gradient(145deg, #f8f8fa 0%, #ffffff 100%)",
+                  boxShadow: "0 4px 24px rgba(27,42,74,0.06)",
+                }}
+              >
                 <p
-                  className="mb-3 text-xs font-semibold"
+                  className="mb-4 text-xs font-semibold tracking-widest"
                   style={{ color: "var(--pl-muted)" }}
                 >
                   {v.number}
@@ -164,6 +201,10 @@ export default function AboutPage() {
                 >
                   {v.title}
                 </h3>
+                <div
+                  className="mb-4 h-px w-8"
+                  style={{ backgroundColor: "var(--pl-navy)", opacity: 0.2 }}
+                />
                 <p
                   className="text-sm leading-relaxed"
                   style={{ color: "var(--pl-text-secondary)" }}
@@ -174,6 +215,40 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ── CTA STRIP ── */}
+      <section
+        className="px-6 py-16 text-center sm:px-10"
+        style={{ backgroundColor: "var(--pl-ivory-soft)" }}
+      >
+        <h3
+          className="mb-4 text-2xl sm:text-3xl"
+          style={{
+            color: "var(--pl-navy)",
+            fontFamily: "var(--pl-font-display)",
+            fontWeight: 500,
+          }}
+        >
+          Ready to verify the difference?
+        </h3>
+        <p
+          className="mb-8 text-sm"
+          style={{ color: "var(--pl-text-secondary)" }}
+        >
+          Every batch COA is published. Every compound verified. See for yourself.
+        </p>
+        <a
+          href="/products"
+          className="inline-block rounded-full px-8 py-3 text-sm font-semibold uppercase tracking-widest transition-opacity hover:opacity-80"
+          style={{
+            backgroundColor: "var(--pl-navy)",
+            color: "#ffffff",
+            letterSpacing: "0.1em",
+          }}
+        >
+          Shop Research Compounds
+        </a>
       </section>
     </main>
   );
