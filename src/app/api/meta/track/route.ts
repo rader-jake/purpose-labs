@@ -18,6 +18,8 @@ export async function POST(req: NextRequest) {
     page_url?: string;
     email?: string;
     phone?: string;
+    fbp?: string;
+    fbc?: string;
     currency?: string;
     value?: number;
     content_ids?: string[];
@@ -55,6 +57,8 @@ export async function POST(req: NextRequest) {
     pageUrl: body.page_url,
     email: body.email,
     phone: body.phone,
+    fbp: body.fbp,
+    fbc: body.fbc,
     currency: body.currency,
     value: body.value,
     contentIds: body.content_ids,

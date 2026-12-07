@@ -18,6 +18,8 @@ export interface MetaClientEventProps {
   page_url?: string;
   email?: string;
   phone?: string;
+  fbp?: string;
+  fbc?: string;
   currency?: string;
   value?: number;
   content_ids?: string[];
@@ -28,12 +30,23 @@ export interface MetaClientEventProps {
   search_string?: string;
 }
 
+/** Read a cookie by name from document.cookie (client-side only). */
+function getCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]*)"));
+  return match ? decodeURIComponent(match[1]) : undefined;
+}
+
 /** Fire a Meta CAPI event via our server-side proxy route. */
 export async function trackMetaEvent(props: MetaClientEventProps): Promise<void> {
   try {
     const event_id = props.event_id ?? `${props.event}-${uuidv4()}`;
     const page_url =
       props.page_url ?? (typeof window !== "undefined" ? window.location.href : undefined);
+
+    // Auto-read Meta's browser cookies for attribution
+    const fbp = props.fbp ?? getCookie("_fbp");
+    const fbc = props.fbc ?? getCookie("_fbc");
 
     // Also fire browser pixel for deduplication (if fbq is available)
     if (typeof window !== "undefined") {
@@ -64,6 +77,8 @@ export async function trackMetaEvent(props: MetaClientEventProps): Promise<void>
         ...props,
         event_id,
         page_url,
+        fbp,
+        fbc,
       }),
     });
   } catch (err) {

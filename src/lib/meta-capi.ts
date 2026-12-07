@@ -24,6 +24,8 @@ export interface MetaEventProps {
   pageUrl?: string;
   email?: string;
   phone?: string;
+  fbp?: string; // _fbp cookie — Facebook browser ID
+  fbc?: string; // _fbc cookie — Facebook click ID
   currency?: string;
   value?: number;
   contentIds?: string[];
@@ -54,6 +56,8 @@ export async function sendMetaEvent(props: MetaEventProps): Promise<void> {
     pageUrl,
     email,
     phone,
+    fbp,
+    fbc,
     currency = "USD",
     value,
     contentIds,
@@ -69,6 +73,8 @@ export async function sendMetaEvent(props: MetaEventProps): Promise<void> {
   if (phone) userData.ph = hashSHA256(phone.replace(/\D/g, ""));
   if (ipAddress) userData.client_ip_address = ipAddress;
   if (userAgent) userData.client_user_agent = userAgent; // NOT hashed per Meta spec
+  if (fbp) userData.fbp = fbp; // NOT hashed per Meta spec
+  if (fbc) userData.fbc = fbc; // NOT hashed per Meta spec
 
   const customData: Record<string, unknown> = { currency };
   if (value !== undefined) customData.value = value;
