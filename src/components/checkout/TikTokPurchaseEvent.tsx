@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import type { OrderConfirmationData } from "@/lib/order/types";
 import { ttqIdentify, trackPurchase } from "@/lib/tiktok-pixel";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 interface Props {
   data: OrderConfirmationData;
@@ -36,6 +37,17 @@ export function TikTokPurchaseEvent({ data }: Props) {
 
     // Fire Purchase event (standard TikTok event, in addition to CompletePayment)
     trackPurchase({ value, currency: "USD", orderId, contents });
+
+    // Meta CAPI Purchase
+    void trackMetaEvent({
+      event: "Purchase",
+      value,
+      currency: "USD",
+      content_ids: data.items.map((item) => item.id.toString()),
+      num_items: data.items.reduce((sum, item) => sum + item.quantity, 0),
+      order_id: orderId,
+      email: data.billingAddress?.email,
+    });
 
     const fallbackFire = () => {
       try {

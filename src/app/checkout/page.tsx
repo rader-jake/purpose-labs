@@ -13,6 +13,7 @@ import { buildMockOrderConfirmation, type OrderConfirmationData } from "@/lib/or
 import type { PaymentError, PaymentResult } from "@/lib/payment/types";
 import { trackInitiateCheckout, ttqIdentify } from "@/lib/tiktok-pixel";
 import { gtmBeginCheckout, gtmPurchase } from "@/lib/gtm";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const EMAIL_PATTERN_BASIC = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -122,6 +123,13 @@ export default function CheckoutPage() {
       })),
       value
     );
+    void trackMetaEvent({
+      event: "InitiateCheckout",
+      value: value || undefined,
+      currency: "USD",
+      content_ids: (cart?.items ?? []).map((item) => String(item.id)),
+      num_items: (cart?.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -5,6 +5,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useCart } from "@/lib/cart/CartContext";
 import { trackViewContent, trackAddToCart } from "@/lib/tiktok-pixel";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { gtmViewItem, gtmAddToCart } from "@/lib/gtm";
 import { BulkDiscountTiers } from "./BulkDiscountTiers";
 import { BundleSave } from "./BundleSave";
@@ -77,6 +78,14 @@ export function ProductBuyBox({
       price: parseFloat(price) || undefined,
       quantity: 1,
     });
+    void trackMetaEvent({
+      event: "ViewContent",
+      value: parseFloat(price) || undefined,
+      currency: "USD",
+      content_ids: [String(productId)],
+      content_name: name,
+      content_type: "product",
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -114,6 +123,15 @@ export function ProductBuyBox({
         item_name: name,
         price: parseFloat(effectivePrice) || undefined,
         quantity,
+      });
+      void trackMetaEvent({
+        event: "AddToCart",
+        value: parseFloat(effectivePrice) * quantity || undefined,
+        currency: "USD",
+        content_ids: [String(effectiveId)],
+        content_name: name,
+        content_type: "product",
+        num_items: quantity,
       });
     } catch (err) {
       setAddError(err instanceof Error ? err.message : "Couldn't add to cart");
