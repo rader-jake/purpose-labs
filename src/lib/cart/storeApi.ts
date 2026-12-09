@@ -40,7 +40,9 @@ const REALISTIC_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
 function getStoreApiBase() {
-  const url = "https://joshuar120.sg-host.com"; // Hardcoded: env var may be set to wrong domain in Vercel
+  // Route through Mac Mini proxy to bypass SiteGround WAF blocking Vercel/AWS IPs
+  const proxyUrl = process.env.WC_PROXY_URL;
+  const url = proxyUrl ?? "https://joshuar120.sg-host.com";
   return `${url.replace(/\/+$/, "")}/wp-json/wc/store/v1`;
 }
 
@@ -55,6 +57,9 @@ async function storeApiFetch(
   };
   if (tokens.cartToken) headers["Cart-Token"] = tokens.cartToken;
   if (tokens.nonce) headers["Nonce"] = tokens.nonce;
+  // If routing through Mac Mini proxy, include the secret header
+  const proxySecret = process.env.WC_PROXY_SECRET;
+  if (proxySecret) headers["x-proxy-secret"] = proxySecret;
 
   const targetUrl = `${getStoreApiBase()}${path}`;
   let response: Response = undefined as unknown as Response;
