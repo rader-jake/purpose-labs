@@ -35,8 +35,9 @@ export class StoreApiError extends Error {
 // Confirmed root cause Dec 2026 — curl with --http1.1 succeeds; HTTP/2 fails.
 
 
-const REALISTIC_USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+// SiteGround WAF blocks the Chrome UA string from datacenter IPs (Vercel/AWS).
+// Use a neutral server-side UA instead.
+const REALISTIC_USER_AGENT = "PurposeLabs-Store/1.0";
 
 function getStoreApiBase() {
 
