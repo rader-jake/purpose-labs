@@ -57,23 +57,49 @@ async function storeApiFetch(
   if (tokens.nonce) headers["Nonce"] = tokens.nonce;
 
   const targetUrl = `${getStoreApiBase()}${path}`;
-  let response: Response;
-  try {
-    response = await fetch(targetUrl, {
-      ...init,
-      headers,
-      cache: "no-store",
-    });
-  } catch (fetchErr) {
-    const cause = (fetchErr as { cause?: { code?: string; message?: string } })?.cause;
-    console.error("[storeApiFetch] fetch() threw (network-level failure):", {
-      targetUrl,
-      error: String(fetchErr),
-      causeCode: cause?.code,
-      causeMessage: cause?.message,
-    });
+  let response: Response = undefined as unknown as Response;
+
+  // SiteGround's WAF intermittently drops connections from Vercel/AWS IPs with a socket error.
+  // Retry up to 4 times with exponential backoff before giving up.
+  const SOCKET_RETRIES = 4;
+  let lastFetchErr: unknown;
+  let fetchSucceeded = false;
+  for (let attempt = 0; attempt <= SOCKET_RETRIES; attempt++) {
+    if (attempt > 0) {
+      const delay = Math.min(200 * Math.pow(2, attempt - 1), 2000); // 200, 400, 800, 1600ms
+      await new Promise((r) => setTimeout(r, delay));
+      console.log(`[storeApiFetch] Socket retry attempt ${attempt}/${SOCKET_RETRIES} for ${targetUrl}`);
+    }
+    try {
+      response = await fetch(targetUrl, {
+        ...init,
+        headers,
+        cache: "no-store",
+      });
+      fetchSucceeded = true;
+      break;
+    } catch (fetchErr) {
+      lastFetchErr = fetchErr;
+      const cause = (fetchErr as { cause?: { code?: string } })?.cause;
+      const isSocketErr = cause?.code === "UND_ERR_SOCKET" ||
+        cause?.code === "ECONNRESET" ||
+        cause?.code === "ECONNREFUSED" ||
+        cause?.code === "ETIMEDOUT";
+      if (!isSocketErr) {
+        // Non-socket error — don't retry
+        const causeMsg = cause?.code ?? String(fetchErr);
+        console.error("[storeApiFetch] Non-retryable fetch error:", causeMsg, targetUrl);
+        throw new StoreApiError(`Network error reaching store: ${causeMsg}`, 502, { targetUrl });
+      }
+      console.warn(`[storeApiFetch] Socket error on attempt ${attempt}: ${cause?.code}`);
+    }
+  }
+
+  if (!fetchSucceeded) {
+    const cause = (lastFetchErr as { cause?: { code?: string } })?.cause;
+    console.error("[storeApiFetch] All socket retries exhausted for", targetUrl);
     throw new StoreApiError(
-      `Network error reaching store: ${cause?.code ?? String(fetchErr)}`,
+      "The store is temporarily unreachable. Please try again in a moment.",
       502,
       { targetUrl, causeCode: cause?.code }
     );
