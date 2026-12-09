@@ -34,9 +34,11 @@ export async function GET(request: NextRequest) {
     if (finalTokens.cartToken) res.headers.set("x-cart-token", finalTokens.cartToken);
     return res;
   } catch (error) {
+    console.error("[/api/cart] Unhandled error:", error);
     if (error instanceof StoreApiError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
-    throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ message: `Cart error: ${message}` }, { status: 500 });
   }
 }
