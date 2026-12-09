@@ -36,8 +36,10 @@ export class StoreApiError extends Error {
 // realistic browser one is a cheap, reversible thing to try first. Not
 // guaranteed to fully resolve it — a hosting-side allowlist may still be
 // needed in parallel.
-const REALISTIC_USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+// When routing through the CF tunnel, Chrome UA triggers bot detection — use neutral server UA
+const REALISTIC_USER_AGENT = process.env.WC_PROXY_URL
+  ? "PurposeLabs-Store/1.0"
+  : "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
 function getStoreApiBase() {
   // Route through Mac Mini proxy to bypass SiteGround WAF blocking Vercel/AWS IPs
