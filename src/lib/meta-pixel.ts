@@ -37,6 +37,32 @@ function getCookie(name: string): string | undefined {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
+/**
+ * Resolve fbc from cookie or construct it from fbclid URL param.
+ * fbc format: fb.{subdomain_index}.{creation_time_ms}.{fbclid}
+ * This ensures 100% fbc coverage for Meta ad clicks per Meta's spec.
+ */
+function resolveFbc(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+
+  // 1. Use existing _fbc cookie if present
+  const cookieVal = getCookie("_fbc");
+  if (cookieVal) return cookieVal;
+
+  // 2. Construct fbc from fbclid URL param
+  const params = new URLSearchParams(window.location.search);
+  const fbclid = params.get("fbclid");
+  if (!fbclid) return undefined;
+
+  const fbc = `fb.1.${Date.now()}.${fbclid}`;
+
+  // 3. Persist as _fbc cookie for the session (90-day expiry per Meta spec)
+  const expires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toUTCString();
+  document.cookie = `_fbc=${encodeURIComponent(fbc)};expires=${expires};path=/;SameSite=Lax`;
+
+  return fbc;
+}
+
 /** Fire a Meta CAPI event via our server-side proxy route. */
 export async function trackMetaEvent(props: MetaClientEventProps): Promise<void> {
   try {
@@ -46,7 +72,8 @@ export async function trackMetaEvent(props: MetaClientEventProps): Promise<void>
 
     // Auto-read Meta's browser cookies for attribution
     const fbp = props.fbp ?? getCookie("_fbp");
-    const fbc = props.fbc ?? getCookie("_fbc");
+    // resolveFbc() checks cookie first, then constructs from fbclid URL param
+    const fbc = props.fbc ?? resolveFbc();
 
     // Also fire browser pixel for deduplication (if fbq is available)
     if (typeof window !== "undefined") {

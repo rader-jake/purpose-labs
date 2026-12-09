@@ -13,6 +13,7 @@ import { DiscountAutoApply } from "@/components/DiscountAutoApply";
 import { Suspense } from "react";
 import { AuthProvider } from "@/components/AuthProvider";
 import { PromoPopup } from "@/components/PromoPopup";
+import { FbclidCapture } from "@/components/FbclidCapture";
 import "./globals.css";
 
 // Prevents a flash of the age gate for already-verified returning
@@ -155,6 +156,8 @@ omnisend.push(["track", "$pageViewed"]);
             SEO. The gate is purely a visual/interactive overlay. */}
         <AgeGate />
         <PromoPopup />
+        {/* Capture fbclid on landing → store as _fbc cookie for Meta CAPI EMQ */}
+        <Suspense fallback={null}><FbclidCapture /></Suspense>
         {/* Tidio Live Chat */}
         <script async src="//code.tidio.co/irlvsqw5w3wlpqee1ighdosq96kpjfov.js" />
       </body>
