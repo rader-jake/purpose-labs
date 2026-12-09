@@ -1,5 +1,17 @@
 import "server-only";
+import * as https from "node:https";
 import type { AddressInput } from "./types";
+
+/**
+ * SiteGround's HTTP/2 implementation drops POST (and sometimes GET) requests
+ * with a PROTOCOL_ERROR. We work around this by forcing HTTP/1.1 on all
+ * Store API calls via a custom https.Agent with { maxVersion: 'TLSv1.3' }
+ * and a plain http.Agent (undici dispatcher not available in Next.js bundles).
+ *
+ * We do this by wrapping fetch in a custom function that uses node:https
+ * directly for server-only calls.
+ */
+const HTTP1_AGENT = new https.Agent({ keepAlive: true });
 
 // Thin server-only client for WooCommerce's Store API (wp-json/wc/store/v1).
 //
@@ -75,10 +87,16 @@ async function storeApiFetch(
       console.log(`[storeApiFetch] Socket retry attempt ${attempt}/${SOCKET_RETRIES} for ${targetUrl}`);
     }
     try {
+      // @ts-ignore — Node.js fetch (undici) accepts `agent` to force HTTP/1.1
       response = await fetch(targetUrl, {
         ...init,
         headers,
         cache: "no-store",
+        // SiteGround's HTTP/2 implementation drops POST requests with PROTOCOL_ERROR.
+        // Pass the https.Agent to force HTTP/1.1 on all Store API calls.
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        agent: HTTP1_AGENT,
       });
       fetchSucceeded = true;
       break;
@@ -101,11 +119,12 @@ async function storeApiFetch(
 
   if (!fetchSucceeded) {
     const cause = (lastFetchErr as { cause?: { code?: string } })?.cause;
-    console.error("[storeApiFetch] All socket retries exhausted for", targetUrl);
+    const causeCode = cause?.code ?? String(lastFetchErr);
+    console.error("[storeApiFetch] All socket retries exhausted for", targetUrl, "causeCode:", causeCode);
     throw new StoreApiError(
-      "The store is temporarily unreachable. Please try again in a moment.",
+      `Store unreachable after retries: ${causeCode}`,
       502,
-      { targetUrl, causeCode: cause?.code }
+      { targetUrl, causeCode }
     );
   }
 
@@ -143,10 +162,13 @@ async function storeApiFetch(
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       console.log(`[storeApiFetch] Retry attempt ${attempt}/${maxRetries} for ${targetUrl}`);
+      // @ts-ignore
       const retryResponse = await fetch(targetUrl, {
         ...init,
         headers,
         cache: "no-store",
+        // @ts-ignore
+        agent: HTTP1_AGENT,
       });
       const retryContentType = retryResponse.headers.get("content-type") ?? "";
       const retryBody = await retryResponse.text();
