@@ -33,7 +33,7 @@ export class StoreApiError extends Error {
 // SiteGround's HTTP/2 implementation drops POST requests (and sometimes GETs)
 // with PROTOCOL_ERROR. Forcing HTTP/1.1 via ALPNProtocols fixes all cart mutations.
 // Confirmed root cause Dec 2026 — curl with --http1.1 succeeds; HTTP/2 fails.
-const HTTP1_AGENT = new https.Agent({ ALPNProtocols: ["http/1.1"], keepAlive: true });
+const HTTP1_AGENT = new https.Agent({ ALPNProtocols: ["http/1.1"] });
 
 const REALISTIC_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
