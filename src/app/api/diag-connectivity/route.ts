@@ -19,26 +19,43 @@ function fetchHttp1(url: string, init?: { method?: string; headers?: Record<stri
       });
       res.on("error", reject);
     });
-    req.on("error", reject);
+    req.on("error", (e) => { console.error("[diag] req error:", e.message); reject(e); });
     req.setTimeout(10000, () => { req.destroy(new Error("timeout")); });
     if (bodyData) req.write(bodyData);
     req.end();
   });
 }
 export async function GET() {
-  const BASE = "https://joshuar120.sg-host.com/wp-json/pl/v1/store";
-  const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
   try {
-    const cartRes = await fetchHttp1(`${BASE}/cart`, { headers: { "User-Agent": UA, "Content-Type": "application/json" } });
-    const cartToken = cartRes.headers.get("Cart-Token");
-    const nonce = cartRes.headers.get("Nonce");
-    if (!cartRes.ok) { const b = await cartRes.text(); return NextResponse.json({ step: "getCart", status: cartRes.status, body: b.slice(0,200) }); }
-    const addRes = await fetchHttp1(`${BASE}/cart/add-item`, {
+    console.log("[diag] Starting cart GET...");
+    const r = await fetchHttp1("https://joshuar120.sg-host.com/wp-json/wc/store/v1/cart", {
+      headers: { "User-Agent": "Mozilla/5.0 Test", "Content-Type": "application/json" },
+    });
+    console.log("[diag] cart status:", r.status);
+    const cartToken = r.headers.get("Cart-Token");
+    const nonce = r.headers.get("Nonce");
+    const contentType = r.headers.get("content-type");
+    const body = await r.text();
+    console.log("[diag] cart body length:", body.length, "ct:", contentType);
+    
+    if (!r.ok) return NextResponse.json({ error: "getCart failed", status: r.status, body: body.slice(0,200) });
+    
+    console.log("[diag] Starting add-item POST...");
+    const addR = await fetchHttp1("https://joshuar120.sg-host.com/wp-json/wc/store/v1/cart/add-item", {
       method: "POST",
-      headers: { "User-Agent": UA, "Content-Type": "application/json", ...(cartToken ? { "Cart-Token": cartToken } : {}), ...(nonce ? { "Nonce": nonce } : {}) },
+      headers: {
+        "User-Agent": "Mozilla/5.0 Test",
+        "Content-Type": "application/json",
+        ...(cartToken ? { "Cart-Token": cartToken } : {}),
+        ...(nonce ? { "Nonce": nonce } : {}),
+      },
       body: JSON.stringify({ id: 94, quantity: 1 }),
     });
-    const addBody = await addRes.text();
-    return NextResponse.json({ addStatus: addRes.status, addContentType: addRes.headers.get("content-type"), addBodyPreview: addBody.slice(0,300) });
-  } catch (e) { return NextResponse.json({ error: String(e) }); }
+    console.log("[diag] add-item status:", addR.status);
+    const addCT = addR.headers.get("content-type");
+    const addBody = await addR.text();
+    console.log("[diag] add-item body length:", addBody.length, "ct:", addCT);
+    
+    return NextResponse.json({ addStatus: addR.status, addCT, addBodyPreview: addBody.slice(0,300) });
+  } catch(e) { console.error("[diag] catch:", e); return NextResponse.json({ error: String(e) }); }
 }
