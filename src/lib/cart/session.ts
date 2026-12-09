@@ -32,9 +32,16 @@ export async function writeTokens(tokens: CartTokens): Promise<void> {
  * Mutating Store API calls need a valid Nonce. A first-time visitor has
  * none yet, so this bootstraps a session via a plain cart GET when either
  * token is missing before the caller performs its actual operation.
+ *
+ * NOTE: We always re-fetch to get a fresh nonce. WooCommerce nonces can
+ * expire or be invalidated independently of the cart token, so reusing
+ * a stored nonce is a common source of "string did not match expected
+ * pattern" / 401 errors on add-to-cart.
  */
 export async function ensureTokens(tokens: CartTokens): Promise<CartTokens> {
-  if (tokens.cartToken && tokens.nonce) return tokens;
-  const bootstrapped = await getCart(tokens);
+  // Always bootstrap a fresh nonce via a cart GET.
+  // Pass the existing cart token so the session is preserved (items kept),
+  // but always get a fresh nonce back.
+  const bootstrapped = await getCart({ cartToken: tokens.cartToken, nonce: undefined });
   return bootstrapped.tokens;
 }
