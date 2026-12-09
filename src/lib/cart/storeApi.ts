@@ -39,11 +39,11 @@ const REALISTIC_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
 function getStoreApiBase() {
-  // Use internal WordPress proxy endpoint (/wp-json/pl/v1/store/*)
+
   // This bypasses SiteGround WAF which blocks Vercel/AWS IPs on the external Store API.
-  // The pl/v1/store route is a PHP snippet running inside WP that calls wp_remote_request()
+
   // internally, so it always works regardless of origin IP.
-  return "https://joshuar120.sg-host.com/wp-json/pl/v1/store";
+  return "https://joshuar120.sg-host.com/wp-json/wc/store/v1";
 }
 
 /**
