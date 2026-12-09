@@ -36,16 +36,15 @@ export class StoreApiError extends Error {
 // realistic browser one is a cheap, reversible thing to try first. Not
 // guaranteed to fully resolve it — a hosting-side allowlist may still be
 // needed in parallel.
-// When routing through the CF tunnel, Chrome UA triggers bot detection — use neutral server UA
-const REALISTIC_USER_AGENT = process.env.WC_PROXY_URL
-  ? "PurposeLabs-Store/1.0"
-  : "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+const REALISTIC_USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
 function getStoreApiBase() {
-  // Route through Mac Mini proxy to bypass SiteGround WAF blocking Vercel/AWS IPs
-  const proxyUrl = process.env.WC_PROXY_URL;
-  const url = proxyUrl ?? "https://joshuar120.sg-host.com";
-  return `${url.replace(/\/+$/, "")}/wp-json/wc/store/v1`;
+  // Use internal WordPress proxy endpoint (/wp-json/pl/v1/store/*)
+  // This bypasses SiteGround WAF which blocks Vercel/AWS IPs on the external Store API.
+  // The pl/v1/store route is a PHP snippet running inside WP that calls wp_remote_request()
+  // internally, so it always works regardless of origin IP.
+  return "https://joshuar120.sg-host.com/wp-json/pl/v1/store";
 }
 
 async function storeApiFetch(
@@ -59,9 +58,7 @@ async function storeApiFetch(
   };
   if (tokens.cartToken) headers["Cart-Token"] = tokens.cartToken;
   if (tokens.nonce) headers["Nonce"] = tokens.nonce;
-  // If routing through Mac Mini proxy, include the secret header
-  const proxySecret = process.env.WC_PROXY_SECRET;
-  if (proxySecret) headers["x-proxy-secret"] = proxySecret;
+
 
   const targetUrl = `${getStoreApiBase()}${path}`;
   let response: Response = undefined as unknown as Response;
