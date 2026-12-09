@@ -57,11 +57,27 @@ async function storeApiFetch(
   if (tokens.nonce) headers["Nonce"] = tokens.nonce;
 
   const targetUrl = `${getStoreApiBase()}${path}`;
-  const response = await fetch(targetUrl, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(targetUrl, {
+      ...init,
+      headers,
+      cache: "no-store",
+    });
+  } catch (fetchErr) {
+    const cause = (fetchErr as { cause?: { code?: string; message?: string } })?.cause;
+    console.error("[storeApiFetch] fetch() threw (network-level failure):", {
+      targetUrl,
+      error: String(fetchErr),
+      causeCode: cause?.code,
+      causeMessage: cause?.message,
+    });
+    throw new StoreApiError(
+      `Network error reaching store: ${cause?.code ?? String(fetchErr)}`,
+      502,
+      { targetUrl, causeCode: cause?.code }
+    );
+  }
 
   const nextTokens: CartTokens = {
     cartToken: response.headers.get("Cart-Token") ?? tokens.cartToken,
