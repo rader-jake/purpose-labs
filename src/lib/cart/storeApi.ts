@@ -1,5 +1,5 @@
 import "server-only";
-import * as https from "node:https";
+import * as https from "https";
 import type { AddressInput } from "./types";
 
 // Thin server-only client for WooCommerce's Store API (wp-json/wc/store/v1).
@@ -33,7 +33,7 @@ export class StoreApiError extends Error {
 // SiteGround's HTTP/2 implementation drops POST requests (and sometimes GETs)
 // with PROTOCOL_ERROR. Forcing HTTP/1.1 via ALPNProtocols fixes all cart mutations.
 // Confirmed root cause Dec 2026 — curl with --http1.1 succeeds; HTTP/2 fails.
-const HTTP1_AGENT = new https.Agent({ ALPNProtocols: ["http/1.1"] });
+
 
 const REALISTIC_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
@@ -71,11 +71,15 @@ function fetchHttp1(
       ...(bodyData ? { "Content-Length": String(bodyData.length) } : {}),
     };
 
+    // Create a fresh agent per request to avoid Vercel serverless connection reuse issues.
+    // ALPNProtocols: ["http/1.1"] forces HTTP/1.1 — SiteGround drops HTTP/2 POSTs.
+    const agent = new https.Agent({ ALPNProtocols: ["http/1.1"] });
+
     const options: https.RequestOptions = {
       hostname: parsed.hostname,
       path: parsed.pathname + parsed.search,
       method,
-      agent: HTTP1_AGENT,
+      agent,
       headers: reqHeaders,
     };
 
