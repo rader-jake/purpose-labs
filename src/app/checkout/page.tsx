@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart/CartContext";
 import { formatMoney } from "@/lib/cart/money";
 import { getDisplayLines } from "@/lib/cart/displayLines";
-import { StripePaymentStep } from "@/components/checkout/StripePaymentStep";
-import { BeaconPaymentStep } from "@/components/checkout/BeaconPaymentStep";
+import { CashAppPaymentStep } from "@/components/checkout/CashAppPaymentStep";
 import { CartApplePay } from "@/components/CartApplePay";
 import { OrderConfirmation } from "@/components/checkout/OrderConfirmation";
 import { buildMockOrderConfirmation, type OrderConfirmationData } from "@/lib/order/types";
@@ -632,28 +631,16 @@ export default function CheckoutPage() {
                   {paymentError}
                 </p>
               )}
-              {ENABLE_BEACON ? (
-                <BeaconPaymentStep
-                  amountCents={totalCents}
-                  currencyCode="usd"
-                  billingAddress={{ ...buildAddressInput(), email: customerInfo.email }}
-                  shippingAddress={buildAddressInput()}
-                  onSuccess={handlePaymentSuccess}
-                  onError={handlePaymentError}
-                  onAttemptSubmit={!isAddressValid ? handleAttemptSubmit : undefined}
-                  isAddressValid={isAddressValid}
-                />
-              ) : (
-                <StripePaymentStep
-                  amountCents={totalCents}
-                  currencyCode="usd"
-                  email={customerInfo.email || undefined}
-                  onSuccess={handlePaymentSuccess}
-                  onError={handlePaymentError}
-                  onAttemptSubmit={!isAddressValid ? handleAttemptSubmit : undefined}
-                  isAddressValid={isAddressValid}
-                />
-              )}
+              <CashAppPaymentStep
+                amountCents={totalCents}
+                email={customerInfo.email}
+                billingAddress={{ ...buildAddressInput(), email: customerInfo.email }}
+                shippingAddress={buildAddressInput()}
+                onSuccess={handlePaymentSuccess}
+                onError={handlePaymentError}
+                onAttemptSubmit={!isAddressValid ? handleAttemptSubmit : undefined}
+                isAddressValid={isAddressValid}
+              />
             </div>
           </StepCard>
 
