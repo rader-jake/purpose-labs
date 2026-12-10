@@ -154,20 +154,23 @@ export function CashAppPaymentStep({
         <div style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
             <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>1</div>
-            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Open Cash App and tap <strong>Pay</strong></p>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Click <strong>Place Order</strong> below — you'll receive your order number</p>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
             <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>2</div>
-            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Search <strong>$Purposelabs100</strong> and enter <strong>${totalDollars}</strong></p>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Open Cash App, tap <strong>Pay</strong>, search <strong>$Purposelabs100</strong>, enter <strong>${totalDollars}</strong></p>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
             <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>3</div>
-            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>In the <strong>Note</strong> field, type your name and email</p>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>In the <strong>Note</strong> field, enter your <strong>order number only</strong> (e.g. <em>ORDER #1234</em>) — nothing else</p>
           </div>
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>4</div>
-            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Click <strong>Place Order</strong> below — we'll confirm once payment is received</p>
-          </div>
+        </div>
+
+        {/* Warning */}
+        <div style={{ marginTop: 12, padding: "10px 14px", background: "#fff3cd", borderRadius: 8, border: "1px solid #ffc107" }}>
+          <p style={{ margin: 0, fontSize: 12, color: "#856404", fontWeight: 600 }}>
+            ⚠️ Orders are only shipped once Cash App payment is received and confirmed. Do not include product names in the note — order number only.
+          </p>
         </div>
       </div>
 
@@ -222,7 +225,7 @@ export function CashAppPaymentStep({
       </button>
 
       <p style={{ fontSize: 11, color: "#9ca3af", textAlign: "center", margin: 0 }}>
-        Your order will be held for 24 hours pending payment confirmation.
+        Orders are fulfilled only after Cash App payment is confirmed. Typically within 1–2 hours.
       </p>
     </div>
   );
