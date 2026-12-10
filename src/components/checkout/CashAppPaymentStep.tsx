@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { PaymentError, PaymentResult } from "@/lib/payment/types";
 
 interface CashAppPaymentStepProps {
@@ -48,6 +48,7 @@ export function CashAppPaymentStep({
   const [loading, setLoading] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [ageError, setAgeError] = useState(false);
+  const submittedRef = useRef(false);
 
   const totalDollars = (amountCents / 100).toFixed(2);
 
@@ -60,6 +61,9 @@ export function CashAppPaymentStep({
       setAgeError(true);
       return;
     }
+    // Prevent double-submit
+    if (submittedRef.current) return;
+    submittedRef.current = true;
 
     setLoading(true);
     try {
@@ -78,6 +82,7 @@ export function CashAppPaymentStep({
       const data = await res.json();
 
       if (!res.ok) {
+        submittedRef.current = false;
         onError({ message: data?.message || "Failed to place order. Please try again." });
         return;
       }
@@ -89,6 +94,7 @@ export function CashAppPaymentStep({
         walletAddress: undefined,
       });
     } catch (err) {
+      submittedRef.current = false;
       onError({ message: err instanceof Error ? err.message : "Something went wrong. Please try again." });
     } finally {
       setLoading(false);
