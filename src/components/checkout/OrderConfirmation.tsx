@@ -81,6 +81,73 @@ export function OrderConfirmation({ data }: { data: OrderConfirmationData }) {
         </div>
       </div>
 
+      {/* Cash App Payment Instructions */}
+      <div
+        className="mb-8 rounded-lg border-2 p-6"
+        style={{ borderColor: "#00C244", background: "#f0fdf4" }}
+      >
+        <h2 className="mb-1 text-lg font-bold" style={{ color: "#111", fontFamily: "var(--pl-font-display)" }}>
+          ⚠️ Complete your payment
+        </h2>
+        <p className="mb-4 text-sm" style={{ color: "#374151" }}>
+          Your order <strong>will not ship</strong> until we receive your Cash App payment.
+        </p>
+        <div
+          style={{
+            background: "#fff",
+            border: "1px solid #d1fae5",
+            borderRadius: 8,
+            padding: "14px 16px",
+            marginBottom: 16,
+            textAlign: "center",
+          }}
+        >
+          <p style={{ margin: "0 0 4px", fontSize: 13, color: "#6b7280" }}>Send exactly</p>
+          <p style={{ margin: "0 0 4px", fontSize: 26, fontWeight: 800, color: "#00C244" }}>
+            {formatMoney(data.totals.total_price)}
+          </p>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#111" }}>
+            to <span style={{ color: "#00C244" }}>$Purposelabs100</span> on Cash App
+          </p>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <span style={{ width: 20, height: 20, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>1</span>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Open Cash App → tap <strong>Pay</strong> → search <strong>$Purposelabs100</strong></p>
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <span style={{ width: 20, height: 20, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>2</span>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>Enter amount: <strong>{formatMoney(data.totals.total_price)}</strong></p>
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <span style={{ width: 20, height: 20, borderRadius: "50%", background: "#00C244", color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>3</span>
+            <p style={{ margin: 0, fontSize: 13, color: "#374151" }}>
+              In the <strong>Note</strong> field, type: <strong>ORDER #{data.orderNumber}</strong> — nothing else
+            </p>
+          </div>
+        </div>
+        <a
+          href={`https://cash.app/$Purposelabs100`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "block",
+            marginTop: 16,
+            background: "#00C244",
+            color: "#fff",
+            borderRadius: 8,
+            padding: "13px",
+            textAlign: "center",
+            fontWeight: 800,
+            fontSize: 14,
+            textDecoration: "none",
+            letterSpacing: "0.03em",
+          }}
+        >
+          Open Cash App →
+        </a>
+      </div>
+
       <div className="mb-8 rounded-lg border p-6" style={{ borderColor: "var(--pl-border)" }}>
         <h2
           className="mb-3 text-lg"
