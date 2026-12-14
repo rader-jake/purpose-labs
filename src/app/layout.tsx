@@ -90,6 +90,10 @@ export default function RootLayout({
         <style>{`html.pl-age-ok #age-gate-root { display: none; }`}</style>
         <script dangerouslySetInnerHTML={{ __html: AGE_GATE_NO_FLASH_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var u=new URLSearchParams(window.location.search).get('aff');if(u){localStorage.setItem('pl_aff_id',u);}}catch(e){}})();` }} />
+        {/* Meta fbp/fbc early-capture — runs synchronously before any CAPI events fire.
+            _fbp: generated here if not already set (Meta pixel sets it too, but async).
+            _fbc: captured from fbclid URL param immediately on ad-click landing. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{function gc(n){var m=document.cookie.match(new RegExp('(?:^|;\\\\s*)'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}function sc(n,v,d){var e=new Date(Date.now()+d*864e5).toUTCString();document.cookie=n+'='+encodeURIComponent(v)+';expires='+e+';path=/;SameSite=Lax';}if(!gc('_fbp')){sc('_fbp','fb.1.'+Date.now()+'.'+Math.floor(Math.random()*9e9+1e9),180);}var cl=new URLSearchParams(window.location.search).get('fbclid');if(cl&&!gc('_fbc')){sc('_fbc','fb.1.'+Date.now()+'.'+cl,90);}}catch(e){}})();` }} />
         {/* Google Tag Manager */}
         <script dangerouslySetInnerHTML={{ __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TJ2TPZN8');` }} />
 
